@@ -1,4 +1,20 @@
-# Hack Western Judging System — Front-End UI Mockup
+# Databases Final Project: Hackathon Judging System
+
+| Folder | What's in it |
+| --- | --- |
+| [`frontend/`](frontend/) | React + Vite UI mockup of the judging system (described below) |
+| [`backend/`](backend/) | MySQL database: Drizzle schema, migrations, 5,300-row seed, Barker ERD, and the [managerial questions](backend/README.md#managerial-questions) |
+
+**Database:** MySQL only (8.0.16+). Setup and scripts are in [`backend/README.md`](backend/README.md):
+
+```bash
+cd backend && npm install && cp .env.example .env
+npm run db:migrate && npm run db:seed
+```
+
+---
+
+## Frontend: Hack Western Judging System UI Mockup
 
 An interactive, front-end-only UI mockup of a **Hackathon / Case Competition Judging System**, faithfully modeled on the design system (`HW13 Dashboard` tokens, Figtree typography, snake-ordered floor map, timed rounds, rubric sliders, and bias-adjusted normalization) and workflows of [`hackwestern/hackwestern`](https://github.com/hackwestern/hackwestern).
 
