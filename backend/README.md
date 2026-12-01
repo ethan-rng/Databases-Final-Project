@@ -24,6 +24,26 @@ npm run db:seed          # load ~5,300 rows
 
 All timestamps are stored in UTC. The connection pool (`src/db/index.ts`) sets each session's `time_zone` to `+00:00`, so the server's local time zone (and its daylight-saving gaps) doesn't affect them.
 
+## API
+
+`npm run api` starts a JSON API on <http://localhost:3001> (`src/server.ts`, built on `node:http` with no extra dependencies). Every endpoint is a parameterized SQL query; the frontend uses it through Vite's `/api` proxy.
+
+| Method | Path | Returns / does |
+| --- | --- | --- |
+| GET | `/api/overview` | Counts, rounds, latest-round leaderboard, score distribution, largest penalties |
+| GET | `/api/rounds`, `/api/rooms` | Lookup lists |
+| GET | `/api/presentations?round=&q=` | Presentations with average, penalty and net score |
+| GET | `/api/presentations/:id` | One presentation with its judge assignments and penalties |
+| POST | `/api/presentations/:id/penalties` | Add a penalty `{reason, points}` |
+| DELETE | `/api/penalties/:id` | Remove a penalty |
+| POST | `/api/assignments/:id/score` | Submit a judge's score `{score: 0-100, comment?}` |
+| GET | `/api/teams?q=`, `/api/teams/:id` | Teams; one team's members, presentations and prizes |
+| GET | `/api/judges?q=`, `/api/judges/:id` | Judges with workload and how they score compared with their panels; one judge's assignments |
+| GET | `/api/sponsors` | Tiers, sponsors, prizes |
+| GET | `/api/organizers` | Departments, organizers, hourly shift coverage, shifts |
+| GET | `/api/reports` | Runs `queries/*.sql` and returns each query's SQL and rows |
+| GET | `/api/search?q=` | Teams, people (with role) and sponsors matching the search |
+
 ## Scripts
 
 | Script | What it does |
@@ -35,6 +55,7 @@ All timestamps are stored in UTC. The connection pool (`src/db/index.ts`) sets e
 | `npm run db:setup` | `db:push` then `db:seed` |
 | `npm run db:export` | Write `schemas/schema.sql` + `schemas/seed.sql` from the Drizzle code (no DB needed) |
 | `npm run db:erd` | Draw a Barker-notation ERD from `schema.ts` into `schemas/erd-barker.{svg,png,md}` |
+| `npm run api` | Start the JSON API on port 3001 (restarts on file changes) |
 | `npm run db:studio` | Open Drizzle Studio |
 
 ## Layout
@@ -43,6 +64,7 @@ All timestamps are stored in UTC. The connection pool (`src/db/index.ts`) sets e
 src/env.ts          loads + validates .env
 src/db/schema.ts    tables and relations
 src/db/index.ts     `db` client (mysql2 pool)
+src/server.ts       JSON API used by the frontend
 seeds/<table>.ts    seed rows, one file per table
 seeds/index.ts      insert order (parents before children)
 scripts/seed.ts     seeding runner

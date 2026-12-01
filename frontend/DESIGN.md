@@ -1,26 +1,22 @@
-# Hack Western Judging — Handcrafted Design System
+# Judging Console: Design Notes
 
-## Direction: Handcrafted Editorial Minimalism ("Human UI")
+Console-style UI (in the spirit of infrastructure dashboards like Cloudflare's): dense, table-first, neutral, with square corners everywhere.
 
-Calm, uncluttered, tactile interface engineered with tinted mineral neutrals,
-subtle SVG paper grain, fluid `clamp()` typography, asymmetric layouts, and
-weighted custom easing.
+## Layout
+- **Sidebar** (248px, full height, white): one logo (a green tile with a white podium), event switcher, nav grouped under Competition / Partners / Operations / Analytics. The active item gets a green tint and a 3px left bar. API status and the database name sit at the bottom. On small screens it becomes a slide-over menu.
+- **Top bar** (56px): breadcrumb (event › page, plus the tables that page reads from), global search (`/` to focus), account tile.
+- **Content**: max 1440px; page header, then stat tiles, cards and tables. Record details open in a right-hand drawer, and the URL changes to `#/page/<id>` so drawers can be linked to.
 
-## Custom Tinted Palette (Zero `#000000`, `#FFFFFF`, or `#F3F4F6`)
-- **Canvas (`#F3F5F8`)**: Cool mineral-mist off-white with a fixed 3.2% SVG fractalNoise grain overlay (`mix-blend-multiply`).
-- **Paper surface (`#FCFDFE`)**: Porcelain white cards with translucent `rgba(22, 25, 36, 0.08)` borders and inset top highlights (`inset 0 1px 0 rgba(252, 253, 254, 0.92)`).
-- **Recessed surface (`#E7ECF2`)**: Soft mist inset for segmented controls and skeleton shimmers.
-- **Primary ink (`#161924`)**: Deep midnight-plum ink.
-- **Secondary / muted ink (`#464C5E` / `#6D7487`)**: High-legibility body and metadata.
-- **Accents**: Western plum `#4D247D`, pine `#186646`, amber `#A86214`, crimson `#B8253C`.
+## Tokens (`tailwind.config.ts`)
+- **Neutrals:** canvas `#F2F3F5`, surface `#FFFFFF`, sunken `#F7F8F9`; lines `#DADDE2` / `#E8EAED` / `#B9BEC6`.
+- **Ink:** `#1D2125`, muted `#545B64`, faint `#858C96`.
+- **Action green `#0F7A3D`** (hover `#0A5C2D`, tint `#E8F5EC`): links, primary buttons, active nav, charts. **Brand green `#22A354`** (dark `#15803D`): logo, highlight stat, secondary charts.
+- **Status:** ok (teal) `#0F766E`, warn `#A35A00`, bad `#C2272D`, each with a soft tint.
+- **Radius:** `0` everywhere (Tailwind's radius scale is overridden). The only exception is tiny status dots (`rounded-full`).
 
-## Typography & Fluidity
-- **Display & Numerals**: `Newsreader` optical serif (`--fluid-title`, `--fluid-clock`, `--fluid-table` via CSS `clamp()`).
-- **Body & Controls**: `Plus Jakarta Sans`.
-- **Fluid spacing**: `--fluid-px` and `--fluid-py` via CSS `clamp()`.
+## Type
+- **IBM Plex Sans** (400–700) for the UI, and **IBM Plex Mono** for SQL, IDs and table names.
+- Tabular numerals in numeric columns. Uppercase 11px labels for column headers and stat labels.
 
-## Layout, Motion & Edge Cases
-- **Asymmetric grids**: 4/8 Organizer Control Room (offset floor sheet) and 7/5 Participant Portal (staggered checklist).
-- **Custom easing**: `cubic-bezier(0.22, 1, 0.36, 1)` (`ease-snappy`) and `cubic-bezier(0.16, 1, 0.3, 1)` (`ease-spring`) on every `:hover`, `:focus-visible`, and `:active` state.
-- **Organic imperfections**: Hand-drawn SVG squiggle underlines (`HandSquiggle`), subtle `-rotate-[0.7deg]` stage tag, `-rotate-2` emblem hover straighten.
-- **Edge cases**: `ErrorBoundary` recovery screen, `FloorSkeleton` paper shimmer, and bespoke `EmptyStatePanel` SVG illustration.
+## Components (`src/ui.tsx`)
+`PageHeader`, `Card`, `Stat`, `Badge`, `Button`, `Segmented`, `DataTable`, `Meter`, `BarChart`, `Drawer`, `Loading`, `ErrorBox`.

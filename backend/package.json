@@ -12,7 +12,8 @@
     "db:setup": "drizzle-kit push && tsx scripts/seed.ts",
     "db:start": "./start-database.sh",
     "db:export": "tsx scripts/export-sql.ts",
-    "db:erd": "tsx scripts/erd-barker.ts"
+    "db:erd": "tsx scripts/erd-barker.ts",
+    "api": "tsx watch src/server.ts"
   },
   "keywords": [],
   "author": "",

@@ -1,35 +1,24 @@
-import { JudgingProvider, useJudging } from "./context/JudgingContext";
-import { JudgeView } from "./components/judge/JudgeView";
-import { OrganizerView } from "./components/organizer/OrganizerView";
-import { ParticipantView } from "./components/participant/ParticipantView";
-import { ErrorBoundary } from "./components/shared/ErrorBoundary";
-import { TopRoleBar } from "./components/shared/TopRoleBar";
-
-function AppShell() {
-  const { role } = useJudging();
-  return (
-    <div className="relative min-h-screen bg-[#F3F5F8] text-[#161924]">
-      {/* 3% tactile SVG paper grain overlay */}
-      <div
-        aria-hidden="true"
-        className="paper-grain pointer-events-none fixed inset-0 z-[100] opacity-[0.032] mix-blend-multiply"
-      />
-      <TopRoleBar />
-      <div key={role} className="reveal-soft">
-        {role === "organizer" && <OrganizerView />}
-        {role === "judge" && <JudgeView />}
-        {role === "participant" && <ParticipantView />}
-      </div>
-    </div>
-  );
-}
+import { Layout } from "./Layout";
+import { useRoute } from "./router";
+import { Judges } from "./pages/Judges";
+import { Organizers } from "./pages/Organizers";
+import { Overview } from "./pages/Overview";
+import { Presentations } from "./pages/Presentations";
+import { Reports } from "./pages/Reports";
+import { Sponsors } from "./pages/Sponsors";
+import { Teams } from "./pages/Teams";
 
 export default function App() {
+  const { page, id } = useRoute();
   return (
-    <ErrorBoundary>
-      <JudgingProvider>
-        <AppShell />
-      </JudgingProvider>
-    </ErrorBoundary>
+    <Layout page={page}>
+      {page === "overview" && <Overview />}
+      {page === "presentations" && <Presentations id={id} />}
+      {page === "teams" && <Teams id={id} />}
+      {page === "judges" && <Judges id={id} />}
+      {page === "sponsors" && <Sponsors />}
+      {page === "organizers" && <Organizers />}
+      {page === "reports" && <Reports />}
+    </Layout>
   );
 }

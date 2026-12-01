@@ -1,54 +1,44 @@
 # Databases Final Project: Hackathon Judging System
 
+A MySQL database for running a hackathon's judging (accounts, teams, rounds, presentations, judge scores, penalties, sponsors, prizes and organizer shifts), with a JSON API and a web console on top.
+
 | Folder | What's in it |
 | --- | --- |
-| [`frontend/`](frontend/) | React + Vite UI mockup of the judging system (described below) |
-| [`backend/`](backend/) | MySQL database: Drizzle schema, migrations, 5,300-row seed, Barker ERD, and the [managerial questions](backend/README.md#managerial-questions) |
+| [`backend/`](backend/) | MySQL schema (Drizzle), migrations, a 5,300-row seed, a Barker-notation ERD, the [managerial questions](backend/README.md#managerial-questions), and the JSON API (`src/server.ts`) |
+| [`frontend/`](frontend/) | React + Vite console that reads and writes the database through the API |
 
-**Database:** MySQL only (8.0.16+). Setup and scripts are in [`backend/README.md`](backend/README.md):
+**Database:** MySQL only (8.0.16+).
+
+## Running it
 
 ```bash
-cd backend && npm install && cp .env.example .env
+# 1. Database (first time)
+cd backend
+npm install
+cp .env.example .env          # point DATABASE_URL at your MySQL
 npm run db:migrate && npm run db:seed
-```
 
----
+# 2. API: http://localhost:3001
+npm run api
 
-## Frontend: Hack Western Judging System UI Mockup
-
-An interactive, front-end-only UI mockup of a **Hackathon / Case Competition Judging System**, faithfully modeled on the design system (`HW13 Dashboard` tokens, Figtree typography, snake-ordered floor map, timed rounds, rubric sliders, and bias-adjusted normalization) and workflows of [`hackwestern/hackwestern`](https://github.com/hackwestern/hackwestern).
-
-All three role interfaces share **live client-side state** (persisted in `localStorage` with a one-click **Reset demo** button) — no backend or database is required.
-
-## Included Views
-
-1. **Organizer (`Control Room · Rounds Board · Results & Ranking · Judges & Rubric`)**
-   - Live 5-tile KPI overview (current round, teams fully judged, marks submitted, judge utilization, longest active hold)
-   - Timed round controller (Start, Pause/Resume, End round now, Catch-up round planner, Reset, and Round settings)
-   - Interactive snake-ordered room map (click any table spot to view judges/scores, add a floater, cancel a stop, mark absent/undo absent; Swap Tables modal)
-   - Judges-by-round matrix and searchable Rounds Board (`By team` / `By judge`)
-   - Live bias-adjusted ranking (`judging_normalize` client-side port) with track filters, expandable judge breakdowns, and CSV export
-   - Judge roster with bias deltas, no-show toggles, stop hand-offs, and live **Hackathon ↔ Case Competition** rubric preset switcher
-
-2. **Judge (`Mobile-First App · Next · Questions · Score · My Teams · Map`)**
-   - Desktop Phone Frame / Full Width toggle + quick stage switcher (`first`, `rescore`, `final`, `submitted`)
-   - Next-table card with directional snake walking hint, live round countdown, and mini floor map
-   - Collapsible Question Bank synced to the active rubric (preserves draft scores while open)
-   - Hand-drawn 1–10 half-step rubric sliders, Super Like toggle, notes, and Team Not Here confirmation
-   - My Teams walking route, unfinished late-scoring alerts, re-scoring pass, and post-submission **Peer Score Comparison**
-
-3. **Participant (`Live Portal · Judging Rounds · Floor Map · My Submission · Schedule & Rubric`)**
-   - Respects the Organizer's board visibility toggle
-   - Large table assignment card, live round timer, anonymized visit progress (`N of 3 judges done`), and **"Judge missing"** alert button (flags the table in the Organizer Control Room)
-   - Interactive Expo Floor Map focused on the team's table
-   - Editable submission details card, judging readiness checklist, day-of timeline, and public rubric reference
-
-## Running Locally
-
-```bash
-cd frontend
+# 3. Frontend: http://localhost:5173 (in another terminal)
+cd ../frontend
 npm install
 npm run dev
 ```
 
-Then open the local URL printed by Vite (default `http://localhost:5173`).
+The Vite dev server forwards `/api/*` to the API on port 3001.
+
+## The console
+
+The console has a full-height sidebar, a breadcrumb top bar (each page shows the tables it reads from), and global search (press `/`) across teams, people and sponsors. Its pages map onto the schema:
+
+| Page | Tables | What you can do |
+| --- | --- | --- |
+| Overview | all | Headline counts, latest-round leaderboard, score distribution, rounds, largest penalties |
+| Presentations | `presentation`, `judge_assignment`, `penalty`, `round`, `room` | Filter by round/team; open one to see every judge's score, **submit pending scores**, and **add or remove penalties** |
+| Teams | `team`, `competitor`, `user_account`, `school`, `prize` | Members with school and program, presentations, prizes won |
+| Judges | `judge`, `user_account`, `sponsor`, `sponsor_tier` | Workload, pending scores, how each judge scores compared with their panels; score pending assignments |
+| Sponsors & Prizes | `sponsor`, `sponsor_tier`, `prize` | Money raised per tier, judges supplied compared with seats promised, prizes and winners |
+| Organizers & Shifts | `organizer`, `department`, `shift`, `room` | Hourly shift coverage, department sizes, hours scheduled per organizer |
+| Reports | `backend/queries/*.sql` | The three managerial questions, run live, with their SQL |
